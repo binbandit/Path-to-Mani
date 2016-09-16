@@ -39,11 +39,15 @@ public class MainScreen implements ManiUiScreen {
   public static final float CREDITS_BTN_H = .07f;
 
   private final ArrayList<ManiUiControl> myControls;
-  private final ManiUiControl myTutCtrl;
+  //private final ManiUiControl myTutCtrl;
+  //private final ManiUiControl myOptionsCtrl;
+  //private final ManiUiControl myExitCtrl;
+  //private final ManiUiControl myNewGameCtrl;
+  //private final ManiUiControl myCreditsCtrl;
+  private final ManiUiControl myPlayCtrl;
   private final ManiUiControl myOptionsCtrl;
-  private final ManiUiControl myExitCtrl;
-  private final ManiUiControl myNewGameCtrl;
   private final ManiUiControl myCreditsCtrl;
+  private final ManiUiControl myExitCtrl;
   private final TextureAtlas.AtlasRegion myTitleTex;
   private final boolean isMobile;
   GameOptions gameOptions;
@@ -53,25 +57,23 @@ public class MainScreen implements ManiUiScreen {
     myControls = new ArrayList<ManiUiControl>();
     this.gameOptions = gameOptions;
 
-    myTutCtrl = new ManiUiControl(menuLayout.buttonRect(-1, 1), true, Input.Keys.T);
-    myTutCtrl.setDisplayName("Tutorial");
-    myControls.add(myTutCtrl);
+    myPlayCtrl = new ManiUiControl(menuLayout.buttonRect(-1,1), true, Input.Keys.ENTER);
+    myPlayCtrl.setDisplayName("Play");
+    myControls.add(myPlayCtrl);
 
-    myNewGameCtrl = new ManiUiControl(menuLayout.buttonRect(-1, 2), true, gameOptions.getKeyShoot());
-    myNewGameCtrl.setDisplayName("New Game");
-    myControls.add(myNewGameCtrl);
-
-    myOptionsCtrl = new ManiUiControl(mobile ? null : menuLayout.buttonRect(-1, 3), true, Input.Keys.O);
+    myOptionsCtrl = new ManiUiControl(mobile ? null : menuLayout.buttonRect(-1, 2), true, Input.Keys.O);
     myOptionsCtrl.setDisplayName("Options");
     myControls.add(myOptionsCtrl);
+
+    myCreditsCtrl = new ManiUiControl(menuLayout.buttonRect(-1, 3), true, Input.Keys.C);
+    myCreditsCtrl.setDisplayName("Credits");
+    myControls.add(myCreditsCtrl);
 
     myExitCtrl = new ManiUiControl(menuLayout.buttonRect(-1, 4), true, gameOptions.getKeyEscape());
     myExitCtrl.setDisplayName("Exit");
     myControls.add(myExitCtrl);
 
-    myCreditsCtrl = new ManiUiControl(creditsBtnRect(r), true, Input.Keys.C);
-    myCreditsCtrl.setDisplayName("Credits");
-    myControls.add(myCreditsCtrl);
+
 
     myTitleTex = textureManager.getTex("ui/title", null);
   }
@@ -86,25 +88,18 @@ public class MainScreen implements ManiUiScreen {
 
   @Override
   public void updateCustom(ManiApplication cmp, ManiInputManager.Ptr[] ptrs, boolean clickedOutside) {
-    if (cmp.getOptions().controlType == GameOptions.CONTROL_CONTROLLER) {
-      myTutCtrl.setEnabled(false);
-    } else {
-      myTutCtrl.setEnabled(true);
-    }
-
-    if (myTutCtrl.isJustOff()) {
-      cmp.loadNewGame(true, false);
-      return;
-    }
     ManiInputManager im = cmp.getInputMan();
     MenuScreens screens = cmp.getMenuScreens();
-    if (myNewGameCtrl.isJustOff()) {
-      im.setScreen(cmp, screens.newGame);
+    if (myPlayCtrl.isJustOff()) {
+      im.setScreen(cmp, screens.playScreen);
       return;
     }
     if (myOptionsCtrl.isJustOff()) {
       im.setScreen(cmp, screens.options);
       return;
+    }
+    if (myCreditsCtrl.isJustOff()) {
+      im.setScreen(cmp, screens.credits);
     }
     if (myExitCtrl.isJustOff()) {
       // Save the settings on exit, but not on mobile as settings don't exist there.
@@ -113,9 +108,6 @@ public class MainScreen implements ManiUiScreen {
       }
       Gdx.app.exit();
       return;
-    }
-    if (myCreditsCtrl.isJustOff()) {
-      im.setScreen(cmp, screens.credits);
     }
   }
 
